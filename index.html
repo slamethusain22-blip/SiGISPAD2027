@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Dashboard SiGIS PAD - BAPENDA Provinsi Gorontalo</title>
+  <meta name="description" content="Sistem Informasi Gerakan Intensifikasi dan Sinergi Pendapatan Asli Daerah - Badan Pendapatan Daerah Provinsi Gorontalo" />
+  <link rel="icon" type="image/png" href="./logo-bapenda.png" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0F2744;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #splash-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #0F2744 0%, #163A63 100%);
+      color: #FFFFFF;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.35s ease;
+    }
+    #splash-loader.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .logo-box {
+      width: 84px;
+      height: 84px;
+      border-radius: 20px;
+      background: #FFFFFF;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      margin-bottom: 16px;
+    }
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: #BAE6FD;
+      margin-top: 6px;
+    }
+    .tagline {
+      font-size: 11px;
+      color: #FCD34D;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #38BDF8;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-top: 22px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    #gas-frame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #F1F5F9;
+    }
+    #config-warning {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: #0F2744;
+      color: #FFFFFF;
+      padding: 24px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .warn-card {
+      max-width: 520px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .warn-card code {
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.35);
+      color: #FCD34D;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash-loader">
+    <div class="logo-box">
+      <img src="./logo-bapenda.png" alt="Logo BAPENDA Provinsi Gorontalo" />
+    </div>
+    <div class="title">DASHBOARD SiGIS PAD</div>
+    <div class="subtitle">BADAN PENDAPATAN DAERAH PROVINSI GORONTALO</div>
+    <div class="tagline">Transformasi Pendapatan, Kemandirian Daerah</div>
+    <div class="spinner"></div>
+  </div>
+
+  <div id="config-warning">
+    <div class="warn-card">
+      <h2 style="font-size:18px;margin-bottom:10px;">URL Google Apps Script Belum Diisi</h2>
+      <p style="font-size:13px;line-height:1.6;color:#CBD5E1;">
+        Buka file <strong>vercel/index.html</strong> lalu ganti nilai <code>GAS_WEB_APP_URL</code> dengan URL Web App (<code>https://script.google.com/macros/s/.../exec</code>) dari deployment Google Apps Script Anda.
+      </p>
+    </div>
+  </div>
+
+  <iframe
+    id="gas-frame"
+    title="Dashboard SiGIS PAD - BAPENDA Provinsi Gorontalo"
+    allow="fullscreen; geolocation; clipboard-read; clipboard-write"
+    allowfullscreen
+  ></iframe>
+
+  <script>
+    // GANTI URL DI BAWAH INI DENGAN URL DEPLOYMENT GOOGLE APPS SCRIPT (/exec) ANDA:
+    var GAS_WEB_APP_URL = 'PASTE_URL_EXEC_GAS_ANDA_DI_SINI';
+
+    (function initWrapper() {
+      var frame = document.getElementById('gas-frame');
+      var splash = document.getElementById('splash-loader');
+      var warn = document.getElementById('config-warning');
+
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.indexOf('script.google.com/macros/s/') === -1) {
+        splash.classList.add('hide');
+        warn.style.display = 'flex';
+        return;
+      }
+
+      frame.onload = function() {
+        splash.classList.add('hide');
+        setTimeout(function() {
+          if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+        }, 400);
+      };
+
+      // Fallback agar splash tetap hilang meski browser lambat memicu onload
+      setTimeout(function() {
+        splash.classList.add('hide');
+      }, 6000);
+
+      frame.src = GAS_WEB_APP_URL;
+    })();
+  </script>
+</body>
+</html>
